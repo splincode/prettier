@@ -1,0 +1,36 @@
+name: Taiga UI interpolation regression
+
+on:
+  push:
+    branches: [test/20710-taiga-regression]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 0f133bbd746ec498e37543749e4608b0d07c8975
+          path: baseline
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: taiga-family/taiga-ui
+          ref: 30af54044b16dd57be1582e01574a0291c7d505e
+          path: taiga-ui
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: 26
+      - run: yarn --immutable
+      - run: yarn --immutable
+        working-directory: baseline
+      - run: node scripts/taiga-interpolation-regression.mjs
